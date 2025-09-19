@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YT Thumbnail Inspiration — Vanilla</title>
+    <style>
+      :root{
+        --bg:#0a0a0a;--fg:#ededed;--muted:#b3b3b3;--card:#111;--glass:rgba(255,255,255,.06);--border:rgba(255,255,255,.12);
+        --pill:rgba(255,255,255,.08);--accent:#ec4899;--accent2:#6366f1;--radius:16px
+      }
+      html,body{height:100%}
+      body{margin:0;background:
+        radial-gradient(60rem 60rem at -10% -10%, rgba(99,102,241,.18), transparent 40%),
+        radial-gradient(50rem 50rem at 110% -10%, rgba(236,72,153,.16), transparent 40%),
+        radial-gradient(70rem 70rem at 50% 120%, rgba(34,197,94,.12), transparent 45%),
+        var(--bg);
+        color:var(--fg);font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Arial}
+      .container{max-width:1120px;margin:0 auto;padding:24px}
+      .nav{position:sticky;top:0;z-index:10;background:linear-gradient(to bottom, rgba(10,10,10,.7), rgba(10,10,10,.2));backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+      .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
+      .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+      .dot{width:10px;height:10px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 20px rgba(236,72,153,.6)}
+      .btn{border:1px solid var(--border);border-radius:999px;padding:10px 14px;background:var(--pill);color:var(--fg);text-decoration:none;cursor:pointer}
+      .btn:hover{transform:translateY(-1px);transition:transform .2s ease}
+      .btn.primary{background:linear-gradient(135deg,rgba(236,72,153,.25),rgba(99,102,241,.25));border-color:rgba(255,255,255,.18)}
+      .hero{padding:40px 24px 16px;text-align:center}
+      .badge{display:inline-block;border:1px solid var(--border);background:var(--pill);padding:8px 12px;border-radius:999px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+      h1{font-size:40px;margin:16px 0 8px}
+      .muted{color:var(--muted)}
+      .searchbar{display:flex;gap:10px;align-items:center;margin:20px auto;max-width:960px}
+      .input{flex:1;border:1px solid var(--border);border-radius:999px;padding:14px 16px;background:var(--glass);color:var(--fg)}
+      .chip{display:inline-block;border:1px solid var(--border);background:var(--pill);padding:8px 12px;border-radius:999px;font-size:13px;margin:6px 6px 0 0;cursor:pointer}
+      .chip:hover{background:rgba(255,255,255,.14)}
+      .chips{margin:8px auto 18px;max-width:980px}
+      .filters{margin:4px auto 24px;max-width:980px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+      .filters>div{display:flex;flex-direction:column;gap:6px}
+      .grid{columns:1;column-gap:24px}
+      @media(min-width:640px){.grid{columns:2}}
+      @media(min-width:900px){.grid{columns:3}}
+      @media(min-width:1200px){.grid{columns:4}}
+      .card{position:relative;break-inside:avoid;margin:0 0 24px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.25);cursor:pointer}
+      .thumb{width:100%;display:block}
+      .meta{padding:10px 12px}
+      .title{font-weight:600;font-size:14px;margin:0 0 6px}
+      .views{font-size:12px;color:var(--muted)}
+      .select{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:8px;padding:6px;color:#fff;font-size:12px}
+      .footer{text-align:center;color:var(--muted);padding:12px}
+      .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px}
+      .dialog{max-width:980px;width:100%;background:#0f0f0f;border:1px solid var(--border);border-radius:20px;overflow:hidden}
+      .dialog-body{display:flex;gap:16px;padding:16px}
+      .dialog-actions{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:space-between;align-items:center}
+      .palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+      .hidden{display:none}
+      .link{color:#a5b4fc;text-decoration:none}
+      .panel{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px}
+      .sheet{max-width:1120px;width:100%;max-height:90vh;overflow:auto;background:#0f0f0f;border:1px solid var(--border);border-radius:20px;padding:16px}
+      .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+      /* Ensure the panel is hidden when .hidden is present (override order) */
+      .panel.hidden{display:none !important}
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <div class="nav-inner container">
+        <div class="brand"><div class="dot"></div>YT Thumbnail Inspiration</div>
+        <div style="display:flex;gap:8px">
+          <button id="collectionsBtn" class="btn">Collections</button>
+          <button id="moodboardBtn" class="btn">Moodboards</button>
+          <button id="settingsBtn" class="btn">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="badge">AI-powered inspiration engine</div>
+      <h1>Design irresistible YouTube thumbnails</h1>
+      <div class="muted">Refine ideas with AI, discover high-performing styles, and save what inspires you.</div>
+    </div>
+
+    <div class="container">
+      <div class="searchbar">
+        <input id="seed" class="input" placeholder="Type a video title, keywords, or description..." />
+        <button id="refineBtn" class="btn">Refine</button>
+        <button id="searchBtn" class="btn primary">Search</button>
+      </div>
+      <div id="settings" class="footer hidden" style="text-align:left;border:1px solid var(--border);background:var(--pill);border-radius:12px;padding:12px;max-width:980px;margin:0 auto 12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label style="display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:12px">YouTube API Key</span><input id="ytKey" class="input" style="border-radius:10px" placeholder="AIza..." /></label>
+          <label style="display:flex;flex-direction:column;gap:6px"><span class="muted" style="font-size:12px">Gemini API Key</span><input id="gmKey" class="input" style="border-radius:10px" placeholder="AIza..." /></label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+          <label style="display:flex;gap:6px;align-items:center"><input id="useGemini" type="checkbox" /><span class="muted">Use Gemini to refine/analyze</span></label>
+          <button id="saveKeys" class="btn">Save</button>
+        </div>
+        <div class="muted" style="margin-top:6px;font-size:12px">Keys are stored locally in your browser only. For public sites, use a server proxy.</div>
+      </div>
+      <div id="error" class="footer hidden" style="color:#fca5a5"></div>
+      <div id="chips" class="chips"></div>
+      <div id="filters" class="filters"></div>
+      <div id="bulk" class="footer hidden" style="display:flex;gap:8px;align-items:center;justify-content:space-between;max-width:980px;margin:0 auto 10px">
+        <div class="muted" id="bulkCount">0 selected</div>
+        <div style="display:flex;gap:8px">
+          <button id="bulkSave" class="btn">Save selected</button>
+          <button id="bulkDownload" class="btn">Download selected</button>
+          <button id="bulkClear" class="btn">Clear selection</button>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="sentinel" style="height:48px"></div>
+      <div id="loading" class="footer hidden">Loading…</div>
+    </div>
+
+    <div id="modal" class="modal hidden">
+      <div class="dialog">
+        <div class="dialog-body">
+          <div style="flex:1">
+            <img id="mThumb" class="thumb" alt="preview" />
+            <div style="padding:8px 2px">
+              <div id="mTitle" class="title"></div>
+              <div id="mChannel" class="views"></div>
+              <div id="palette" class="palette"></div>
+              <div id="insights" class="muted" style="font-size:13px;white-space:pre-line;margin-top:6px"></div>
+            </div>
+          </div>
+          <div style="width:240px">
+            <button id="saveBtn" class="btn" style="width:100%;margin-bottom:8px">Save to collection</button>
+            <button id="downloadBtn" class="btn" style="width:100%;margin-bottom:8px">Download thumbnail</button>
+            <button id="paletteBtn" class="btn" style="width:100%;margin-bottom:8px">Analyze palette</button>
+            <button id="insightsBtn" class="btn" style="width:100%;margin-bottom:8px">AI insights</button>
+            <button id="similarBtn" class="btn" style="width:100%">Find similar</button>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <div class="row">
+            <select id="boardSelect" class="input" style="width:200px;border-radius:10px"></select>
+            <input id="newBoardName" class="input" placeholder="New moodboard name" style="width:220px;border-radius:10px" />
+            <button id="createBoardBtn" class="btn">Create board</button>
+            <button id="addToBoardBtn" class="btn">Add to board</button>
+          </div>
+          <button id="closeBtn" class="btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel" class="panel hidden">
+      <div class="sheet">
+        <div class="row" style="justify-content:space-between">
+          <div id="panelTitle" style="font-weight:700">Collections</div>
+          <div class="row">
+            <button id="panelExport" class="btn">Export JSON</button>
+            <button id="panelClose" class="btn">Close</button>
+          </div>
+        </div>
+        <div id="panelBody" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        refined:null,
+        items:[],
+        nextPageToken:null,
+        loading:false,
+        activeFilters:[],
+        preview:null,
+        ytKey: localStorage.getItem('ytKey')||'',
+        gmKey: localStorage.getItem('gmKey')||'',
+        useGemini: (localStorage.getItem('useGemini')||'false')==='true',
+        sort:'engagement',
+        minViews:0,
+        after:'',
+        shortsOnly:false,
+        lastQuery:'',
+        selected:new Set(),
+        cache:new Map(),
+      };
+
+      const el = (id)=>document.getElementById(id);
+      const seed = el('seed');
+      const refineBtn = el('refineBtn');
+      const searchBtn = el('searchBtn');
+      const chips = el('chips');
+      const filters = el('filters');
+      const grid = el('grid');
+      const sentinel = el('sentinel');
+      const loading = el('loading');
+      const modal = el('modal');
+      const mThumb = el('mThumb');
+      const mTitle = el('mTitle');
+      const mChannel = el('mChannel');
+      const palette = el('palette');
+      const insightsBox = el('insights');
+      const saveBtn = el('saveBtn');
+      const downloadBtn = el('downloadBtn');
+      const paletteBtn = el('paletteBtn');
+      const insightsBtn = el('insightsBtn');
+      const similarBtn = el('similarBtn');
+      const closeBtn = el('closeBtn');
+      const settings = el('settings');
+      const settingsBtn = el('settingsBtn');
+      const ytKey = el('ytKey');
+      const gmKey = el('gmKey');
+      const useGemini = el('useGemini');
+      const saveKeys = el('saveKeys');
+      const bulk = el('bulk');
+      const bulkCount = el('bulkCount');
+      const bulkSave = el('bulkSave');
+      const bulkDownload = el('bulkDownload');
+      const bulkClear = el('bulkClear');
+      const collectionsBtn = el('collectionsBtn');
+      const moodboardBtn = el('moodboardBtn');
+      const panel = el('panel');
+      const panelTitle = el('panelTitle');
+      const panelBody = el('panelBody');
+      const panelClose = el('panelClose');
+      const panelExport = el('panelExport');
+      const boardSelect = el('boardSelect');
+      const newBoardName = el('newBoardName');
+      const createBoardBtn = el('createBoardBtn');
+      const addToBoardBtn = el('addToBoardBtn');
+
+      const compiledQuery = ()=>{
+        if(!state.refined) return seed.value.trim();
+        const r = state.refined;
+        return [seed.value.trim(), r.improvedKeywords, r.trendingStyles, r.elements].filter(Boolean).join(', ');
+      }
+
+      function setLoading(v){state.loading=v;loading.classList.toggle('hidden',!v)}
+      function setError(msg){ const e=el('error'); if(msg){ e.textContent=msg; e.classList.remove('hidden'); } else { e.classList.add('hidden'); e.textContent=''; } }
+
+      function renderChips(){
+        chips.innerHTML='';
+        if(!state.refined) return;
+        const arr=(r=>[r.improvedKeywords,r.trendingStyles,r.elements].filter(Boolean).join(',').split(',').map(s=>s.trim()).filter(Boolean).slice(0,30))(state.refined);
+        arr.forEach(t=>{
+          const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{seed.value=seed.value?seed.value+', '+t:t};chips.appendChild(b);
+        })
+      }
+
+      function renderFilters(){
+        const wrap=document.createDocumentFragment();
+        const styleWrap=document.createElement('div');
+        const styleLabel=document.createElement('div'); styleLabel.className='muted'; styleLabel.style.fontSize='12px'; styleLabel.textContent='Style filters'; styleWrap.appendChild(styleLabel);
+        const defs=[['text-heavy','Text-heavy'],['minimalist','Minimalist'],['faces','Faces'],['bright','Bright colors']];
+        const styleRow=document.createElement('div');
+        defs.forEach(([k,label])=>{
+          const b=document.createElement('button');b.className='chip';b.textContent=label;
+          if(state.activeFilters.includes(k)) b.style.background='rgba(255,255,255,.2)';
+          b.onclick=()=>{const i=state.activeFilters.indexOf(k); if(i>-1) state.activeFilters.splice(i,1); else state.activeFilters.push(k); renderFilters(); renderGrid()};
+          styleRow.appendChild(b);
+        });
+        styleWrap.appendChild(styleRow);
+        wrap.appendChild(styleWrap);
+
+        const mvWrap=document.createElement('div');
+        const mvLabel=document.createElement('label'); mvLabel.className='muted'; mvLabel.style.fontSize='12px'; mvLabel.textContent='Min views';
+        const mv=document.createElement('input'); mv.type='number'; mv.min='0'; mv.placeholder='e.g. 50000'; mv.value=String(state.minViews||''); mv.className='input'; mv.style.width='160px'; mv.style.borderRadius='10px';
+        mv.onchange=()=>{ state.minViews=Number(mv.value||0); renderGrid(); };
+        mvWrap.appendChild(mvLabel); mvWrap.appendChild(mv); wrap.appendChild(mvWrap);
+
+        const adWrap=document.createElement('div');
+        const adLabel=document.createElement('label'); adLabel.className='muted'; adLabel.style.fontSize='12px'; adLabel.textContent='Published after';
+        const ad=document.createElement('input'); ad.type='date'; ad.value=state.after; ad.className='input'; ad.style.width='180px'; ad.style.borderRadius='10px'; ad.onchange=()=>{ state.after=ad.value; renderGrid(); };
+        adWrap.appendChild(adLabel); adWrap.appendChild(ad); wrap.appendChild(adWrap);
+
+        const sWrap=document.createElement('div');
+        const sLabel=document.createElement('label'); sLabel.className='muted'; sLabel.style.fontSize='12px'; sLabel.textContent='Shorts only (< 60s)';
+        const sInp=document.createElement('input'); sInp.type='checkbox'; sInp.checked=state.shortsOnly; sInp.onchange=()=>{ state.shortsOnly=sInp.checked; renderGrid(); };
+        sWrap.appendChild(sLabel); sWrap.appendChild(sInp); wrap.appendChild(sWrap);
+
+        const sortWrap=document.createElement('div');
+        const sortLabel=document.createElement('label'); sortLabel.className='muted'; sortLabel.style.fontSize='12px'; sortLabel.textContent='Sort by';
+        const sort=document.createElement('select'); sort.className='input'; sort.style.width='180px'; sort.style.borderRadius='10px';
+        [['engagement','Engagement'],['views','Views'],['date','Newest']].forEach(([v,l])=>{ const o=document.createElement('option'); o.value=v; o.textContent=l; if(state.sort===v) o.selected=true; sort.appendChild(o); });
+        sort.onchange=()=>{ state.sort=sort.value; renderGrid(); };
+        sortWrap.appendChild(sortLabel); sortWrap.appendChild(sort); wrap.appendChild(sortWrap);
+
+        filters.innerHTML=''; filters.appendChild(wrap);
+      }
+
+      function durationSeconds(iso){
+        if(!iso) return 0; const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso)||[]; const h=Number(m[1]||0),mi=Number(m[2]||0),s=Number(m[3]||0); return h*3600+mi*60+s;
+      }
+
+      function score(stats){ const v=Number(stats?.viewCount||0), l=Number(stats?.likeCount||0), c=Number(stats?.commentCount||0); const logv=Math.log10(v+1); return logv*70 + Math.sqrt(l+1)*15 + Math.sqrt(c+1)*15; }
+
+      function moreFilters(it){
+        const v=Number(it.statistics?.viewCount||0); if(v<state.minViews) return false;
+        if(state.after){ const pub=new Date(it.publishedAt||0).getTime(); const after=new Date(state.after).getTime(); if(isFinite(pub) && pub<after) return false; }
+        if(state.shortsOnly){ const dur=durationSeconds(it.duration||''); if(dur>=60||dur===0) return false; }
+        return true;
+      }
+
+      function passFilters(it){
+        if(state.activeFilters.length===0) return moreFilters(it);
+        const t=it.title||'';const d=it.description||'';
+        const isTextHeavy = (x)=>x.replace(/[^A-Za-z0-9]/g,'').length>60 || /[A-Z]{4,}/.test(x);
+        const isMinimalist = (x)=>x.length<35 && !/[A-Z]{4,}/.test(x);
+        const hasFaces = (a,b)=>/(face|reaction|emoji|express|wow|surprise)/i.test(a+' '+b);
+        const isBright = (a,b)=>/(neon|bright|vibrant|colorful|saturated)/i.test(a+' '+b);
+        for(const k of state.activeFilters){
+          if(k==='text-heavy' && !isTextHeavy(t)) return false;
+          if(k==='minimalist' && !isMinimalist(t)) return false;
+          if(k==='faces' && !hasFaces(t,d)) return false;
+          if(k==='bright' && !isBright(t,d)) return false;
+        }
+        return moreFilters(it);
+      }
+
+      function renderGrid(){
+        grid.innerHTML='';
+        const arr=state.items.filter(passFilters).slice();
+        if(state.sort==='views') arr.sort((a,b)=>Number(b.statistics?.viewCount||0)-Number(a.statistics?.viewCount||0));
+        else if(state.sort==='date') arr.sort((a,b)=>new Date(b.publishedAt||0).getTime()-new Date(a.publishedAt||0).getTime());
+        else arr.sort((a,b)=>score(b.statistics)-score(a.statistics));
+        arr.forEach(it=>{
+          const card=document.createElement('div');card.className='card';
+          const select=document.createElement('button'); select.className='select'; select.textContent=state.selected.has(it.id)?'Selected':'Select'; select.onclick=(ev)=>{ ev.stopPropagation(); if(state.selected.has(it.id)) state.selected.delete(it.id); else state.selected.add(it.id); updateBulk(); renderGrid(); };
+          card.appendChild(select);
+          const img=document.createElement('img');img.className='thumb';img.alt=it.title;img.src=it.thumbnail;card.appendChild(img);
+          const meta=document.createElement('div');meta.className='meta';
+          const title=document.createElement('div');title.className='title';title.textContent=it.title;meta.appendChild(title);
+          const views=document.createElement('div');views.className='views';views.textContent=new Intl.NumberFormat().format(Number(it.statistics?.viewCount||0))+' views';meta.appendChild(views);
+          card.appendChild(meta);
+          card.onclick=()=>openModal(it);
+          grid.appendChild(card);
+        })
+        updateBulk();
+      }
+
+      function updateBulk(){
+        const n=state.selected.size; bulkCount.textContent=n+" selected"; bulk.classList.toggle('hidden', n===0);
+      }
+
+      function openModal(it){
+        state.preview=it;palette.innerHTML='';insightsBox.textContent='';
+        mThumb.src=it.thumbnail;mTitle.textContent=it.title;mChannel.textContent=it.channelTitle||'';
+        populateBoardSelect();
+        modal.classList.remove('hidden');
+      }
+
+      function closeModal(){modal.classList.add('hidden')}
+
+      async function refine(){
+        const q=seed.value.trim(); if(!q) return;
+        setLoading(true);
+        setError(null);
+        let data;
+        if(location.protocol!=='file:' && !state.gmKey){
+          const r=await fetch('/api/refine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
+          data=await r.json();
+        } else if(state.useGemini && state.gmKey) {
+          const system = "You refine YouTube thumbnail search queries for inspiration discovery. Given a seed (title/keywords), return: - improvedKeywords - trendingStyles - elements - negative. Respond strictly as minified JSON with keys: improvedKeywords, trendingStyles, elements, negative.";
+          const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+encodeURIComponent(state.gmKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:system+'\n\nSeed: '+q}]}],generationConfig:{temperature:0.7,topP:0.9,maxOutputTokens:300}})});
+          const j=await r.json(); const text=j?.candidates?.[0]?.content?.parts?.[0]?.text||''; try{ data={ refined: JSON.parse(text) }; }catch{ data={ refined: null }; }
+        } else {
+          data={ refined: null };
+        }
+        if(data?.error) setError('Refine failed: '+(data.error||'')); state.refined=data?.refined||null; state.items=[]; state.nextPageToken=null;
+        renderChips(); setLoading(false);
+      }
+
+      async function search(append){
+        const q=compiledQuery(); if(!q) return;
+        setLoading(true);
+        setError(null);
+        state.lastQuery=q;
+        let data;
+        if(!append){
+          const key='q:'+q; if(state.cache.has(key)){ const cached=state.cache.get(key); state.items=cached.items; state.nextPageToken=cached.nextPageToken; renderGrid(); setLoading(false); return; }
+        }
+        if(location.protocol!=='file:' && !state.ytKey){
+          const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,pageToken:append?state.nextPageToken:null})});
+          data=await r.json();
+        } else {
+          const sp=new URLSearchParams({ key: state.ytKey, part:'snippet', maxResults:'25', q:q, type:'video', order:'relevance', relevanceLanguage:'en' });
+          if(append && state.nextPageToken) sp.set('pageToken', state.nextPageToken);
+          const s=await fetch('https://www.googleapis.com/youtube/v3/search?'+sp.toString()); const sj=await s.json(); const ids=(sj.items||[]).map(it=> (typeof it.id==='string'?it.id:it.id.videoId)).filter(Boolean).join(',');
+          if(!ids){ data={ items:[], nextPageToken:sj.nextPageToken||null } }
+          else {
+            const vp=new URLSearchParams({ key: state.ytKey, id: ids, part:'snippet,statistics,contentDetails', maxResults:'25' });
+            const v=await fetch('https://www.googleapis.com/youtube/v3/videos?'+vp.toString()); const vj=await v.json();
+            const map=(vj.items||[]).map(it=>{ const sn=it.snippet||{}; const tn=sn.thumbnails||{}; const thumb=tn.maxres?.url||tn.high?.url||tn.standard?.url||tn.medium?.url||tn.default?.url; return { id: it.id, title: sn.title||'', channelTitle: sn.channelTitle||'', publishedAt: sn.publishedAt||'', description: sn.description||'', thumbnail: thumb, statistics: it.statistics||{}, duration: it.contentDetails?.duration||'', score: score(it.statistics||{}) }; }).filter(x=>x.thumbnail).sort((a,b)=>score(b.statistics)-score(a.statistics));
+            data={ items: map, nextPageToken: sj.nextPageToken||null };
+          }
+        }
+        if(data?.error) setError('Search failed: '+(data.error||'')); const newItems=data?.items||[];
+        state.items = append ? state.items.concat(newItems) : newItems; state.nextPageToken=data?.nextPageToken||null;
+        if(!append){ state.cache.set('q:'+q, { items: state.items.slice(), nextPageToken: state.nextPageToken }); }
+        renderGrid(); setLoading(false);
+      }
+
+      function saveCurrent(){
+        if(!state.preview) return; const key='yt-inspo-collection';
+        const arr=JSON.parse(localStorage.getItem(key)||'[]');
+        if(!arr.find(x=>x.id===state.preview.id)){arr.push(state.preview); localStorage.setItem(key,JSON.stringify(arr))}
+      }
+
+      async function downloadUrl(url, filename){
+        try{
+          const r=await fetch(url,{mode:'cors'}); const b=await r.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename||'thumbnail.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+        }catch{
+          const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noreferrer'; a.click();
+        }
+      }
+
+      async function analyzePalette(){
+        if(!state.preview) return; palette.innerHTML='';
+        const img=document.createElement('img'); img.setAttribute('crossorigin','anonymous'); img.src=state.preview.thumbnail;
+        await new Promise(res=>img.onload=()=>res());
+        const canvas=document.createElement('canvas'); const ctx=canvas.getContext('2d');
+        const w=240; const h=Math.round((img.naturalHeight/img.naturalWidth)*w)||135; canvas.width=w; canvas.height=h; ctx.drawImage(img,0,0,w,h);
+        const data=ctx.getImageData(0,0,w,h).data; const buckets={};
+        for(let y=0;y<h;y+=6){ for(let x=0;x<w;x+=6){ const i=(y*w+x)*4; const r=data[i],g=data[i+1],b=data[i+2]; const key=`${Math.round(r/32)*32},${Math.round(g/32)*32},${Math.round(b/32)*32}`; buckets[key]=(buckets[key]||0)+1; } }
+        Object.entries(buckets).sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(([k])=>{ const sw=document.createElement('div'); sw.style.height='20px'; sw.style.borderRadius='6px'; sw.style.background=`rgb(${k})`; palette.appendChild(sw); });
+      }
+
+      async function aiInsights(){
+        if(!state.preview) return; insightsBox.textContent='';
+        const context = `Title: ${state.preview.title}\nChannel: ${state.preview.channelTitle}\nDescription: ${state.preview.description}\n`;
+        const prompt = [
+          'You are an expert YouTube thumbnail consultant.',
+          'Given the metadata and the image URL, provide concise, actionable insights:',
+          '- What visual elements stand out? (3-5 bullets)',
+          '- How could CTR be improved? (3-5 bullets)',
+          '- What category/style does this belong to? (1 line)',
+          '- Give 5 tags suitable for search of similar thumbnails.',
+          'Return plain text. Do not include code fences.'
+        ].join('\n');
+        try{
+          if(location.protocol!=='file:' && !state.gmKey){ insightsBox.textContent='Enable Gemini in Settings to use AI insights.'; return; }
+          const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+encodeURIComponent(state.gmKey),{
+            method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{ role:'user', parts:[{ text: prompt+'\n\n'+context+'Image URL: '+state.preview.thumbnail }]}], generationConfig:{ temperature:0.5, maxOutputTokens:400 } })
+          });
+          const j=await r.json(); const text=j?.candidates?.[0]?.content?.parts?.[0]?.text||''; insightsBox.textContent=text.trim();
+        }catch(e){ insightsBox.textContent='AI request failed.'; }
+      }
+
+      async function aiSimilar(){
+        if(!state.preview) return;
+        const prompt = `Given this title and description, create a concise comma-separated list of search keywords to find visually similar YouTube thumbnails. Keep under 10 terms.\nTitle: ${state.preview.title}\nDescription: ${state.preview.description}`;
+        try{
+          if(location.protocol!=='file:' && !state.gmKey){ setError('Enable Gemini in Settings to find similar'); return; }
+          const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+encodeURIComponent(state.gmKey),{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{ role:'user', parts:[{ text: prompt }]}], generationConfig:{ temperature:0.4, maxOutputTokens:120 } }) });
+          const j=await r.json(); const text=j?.candidates?.[0]?.content?.parts?.[0]?.text||''; const kw=text.replace(/\n/g,', ').replace(/\s+/g,' ').trim();
+          seed.value = state.preview.title + ', ' + kw;
+          closeModal();
+          await refine();
+          await search(false);
+        }catch(e){ setError('AI similar failed'); }
+      }
+
+      function getCollection(){ return JSON.parse(localStorage.getItem('yt-inspo-collection')||'[]'); }
+      function setCollection(arr){ localStorage.setItem('yt-inspo-collection', JSON.stringify(arr)); }
+
+      function getBoards(){ return JSON.parse(localStorage.getItem('yt-inspo-boards')||'{}'); }
+      function setBoards(obj){ localStorage.setItem('yt-inspo-boards', JSON.stringify(obj)); }
+
+      function populateBoardSelect(){
+        const boards=getBoards();
+        boardSelect.innerHTML='';
+        Object.keys(boards).forEach(name=>{ const o=document.createElement('option'); o.value=name; o.textContent=name; boardSelect.appendChild(o); })
+      }
+
+      function addPreviewToBoard(){
+        if(!state.preview) return; const name=boardSelect.value; if(!name) return;
+        const boards=getBoards(); const col=getCollection();
+        const byId=new Map(col.map(x=>[x.id,x]));
+        const item=byId.get(state.preview.id)||state.preview;
+        const list=boards[name]||[]; if(!list.find(x=>x.id===item.id)) list.push(item); boards[name]=list; setBoards(boards);
+      }
+
+      function createBoard(){
+        const name=(newBoardName.value||'').trim(); if(!name) return;
+        const boards=getBoards(); if(!boards[name]) boards[name]=[]; setBoards(boards); newBoardName.value=''; populateBoardSelect();
+      }
+
+      function openPanel(kind){
+        panelTitle.textContent = kind==='collections' ? 'Collections' : 'Moodboards';
+        panelBody.innerHTML='';
+        if(kind==='collections'){
+          const data=getCollection();
+          const grid=document.createElement('div'); grid.className='grid';
+          data.forEach(it=>{ const card=document.createElement('div'); card.className='card'; const img=document.createElement('img'); img.className='thumb'; img.src=it.thumbnail; img.alt=it.title; card.appendChild(img); const meta=document.createElement('div'); meta.className='meta'; const t=document.createElement('div'); t.className='title'; t.textContent=it.title; meta.appendChild(t); const row=document.createElement('div'); row.className='row'; const rm=document.createElement('button'); rm.className='btn'; rm.textContent='Remove'; rm.onclick=()=>{ const arr=getCollection().filter(x=>x.id!==it.id); setCollection(arr); openPanel('collections'); }; const dl=document.createElement('button'); dl.className='btn'; dl.textContent='Download'; dl.onclick=()=>downloadUrl(it.thumbnail, it.id+'.jpg'); row.appendChild(rm); row.appendChild(dl); meta.appendChild(row); card.appendChild(meta); grid.appendChild(card); });
+          panelBody.appendChild(grid);
+          panelExport.onclick=()=>{ const a=document.createElement('a'); const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); a.href=URL.createObjectURL(blob); a.download='collection.json'; a.click(); };
+        } else {
+          const boards=getBoards();
+          const wrap=document.createElement('div');
+          Object.entries(boards).forEach(([name,list])=>{
+            const section=document.createElement('div'); section.style.margin='12px 0';
+            const h=document.createElement('div'); h.style.fontWeight='700'; h.textContent=name; section.appendChild(h);
+            const row=document.createElement('div'); row.className='row';
+            const del=document.createElement('button'); del.className='btn'; del.textContent='Delete board'; del.onclick=()=>{ const b=getBoards(); delete b[name]; setBoards(b); openPanel('moodboards'); };
+            const clr=document.createElement('button'); clr.className='btn'; clr.textContent='Clear items'; clr.onclick=()=>{ const b=getBoards(); b[name]=[]; setBoards(b); openPanel('moodboards'); };
+            row.appendChild(del); row.appendChild(clr); section.appendChild(row);
+            const grid=document.createElement('div'); grid.className='grid';
+            (list||[]).forEach(it=>{ const card=document.createElement('div'); card.className='card'; const img=document.createElement('img'); img.className='thumb'; img.src=it.thumbnail; img.alt=it.title; card.appendChild(img); const meta=document.createElement('div'); meta.className='meta'; const t=document.createElement('div'); t.className='title'; t.textContent=it.title; meta.appendChild(t); const rm=document.createElement('button'); rm.className='btn'; rm.textContent='Remove'; rm.onclick=()=>{ const b=getBoards(); b[name]=(b[name]||[]).filter(x=>x.id!==it.id); setBoards(b); openPanel('moodboards'); }; meta.appendChild(rm); card.appendChild(meta); grid.appendChild(card); });
+            section.appendChild(grid);
+            wrap.appendChild(section);
+          });
+          panelBody.appendChild(wrap);
+          panelExport.onclick=()=>{ const a=document.createElement('a'); const blob=new Blob([JSON.stringify(boards,null,2)],{type:'application/json'}); a.href=URL.createObjectURL(blob); a.download='moodboards.json'; a.click(); };
+        }
+        panel.classList.remove('hidden');
+      }
+
+      function closePanel(){ panel.classList.add('hidden'); }
+
+      refineBtn.onclick=refine; searchBtn.onclick=()=>search(false);
+      seed.onkeydown=(e)=>{ if(e.key==='Enter') refine(); };
+      saveBtn.onclick=saveCurrent; closeBtn.onclick=closeModal; paletteBtn.onclick=analyzePalette;
+      insightsBtn.onclick=aiInsights; similarBtn.onclick=aiSimilar; downloadBtn.onclick=()=>{ if(state.preview) downloadUrl(state.preview.thumbnail, state.preview.id+'.jpg'); };
+      addToBoardBtn.onclick=addPreviewToBoard; createBoardBtn.onclick=createBoard;
+      bulkSave.onclick=()=>{
+        const key='yt-inspo-collection'; const arr=JSON.parse(localStorage.getItem(key)||'[]');
+        const add=new Map(arr.map(x=>[x.id,x]));
+        state.items.forEach(it=>{ if(state.selected.has(it.id)) add.set(it.id,it); });
+        localStorage.setItem(key, JSON.stringify([...add.values()])); state.selected.clear(); updateBulk();
+      };
+      bulkDownload.onclick=async()=>{
+        const tasks=[]; state.items.forEach(it=>{ if(state.selected.has(it.id)) tasks.push(downloadUrl(it.thumbnail, it.id+'.jpg')); }); await Promise.allSettled(tasks);
+      };
+      bulkClear.onclick=()=>{ state.selected.clear(); updateBulk(); renderGrid(); };
+
+      new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting && state.nextPageToken && !state.loading){ search(true); } }) }).observe(sentinel);
+      // Initial popular load (server or direct)
+      (async ()=>{
+        try{ setLoading(true); setError(null);
+          if(location.protocol!=='file:' && !state.ytKey){
+            const r=await fetch('/api/search'); const data=await r.json(); if(data?.error) setError('Initial load failed: '+(data.error||'')); state.items=data?.items||[];
+          } else {
+            const pp=new URLSearchParams({ key: state.ytKey, part:'snippet,statistics,contentDetails', chart:'mostPopular', maxResults:'25', regionCode:'US' });
+            const resp=await fetch('https://www.googleapis.com/youtube/v3/videos?'+pp.toString()); const j=await resp.json();
+            state.items=(j.items||[]).map(it=>{ const sn=it.snippet||{}; const tn=sn.thumbnails||{}; const thumb=tn.maxres?.url||tn.high?.url||tn.standard?.url||tn.medium?.url||tn.default?.url; return { id: it.id, title: sn.title||'', channelTitle: sn.channelTitle||'', publishedAt: sn.publishedAt||'', description: sn.description||'', thumbnail: thumb, statistics: it.statistics||{}, duration: it.contentDetails?.duration||'', score: score(it.statistics||{}) }; }).filter(x=>x.thumbnail).sort((a,b)=>score(b.statistics)-score(a.statistics));
+          }
+          renderGrid();
+        } finally { setLoading(false); }
+      })();
+      
+      // Settings init bindings
+      (function(){
+        const yt = localStorage.getItem('ytKey')||''; const gm=localStorage.getItem('gmKey')||''; const ug=(localStorage.getItem('useGemini')||'false')==='true';
+        const ytEl=document.getElementById('ytKey'); const gmEl=document.getElementById('gmKey'); const ugEl=document.getElementById('useGemini');
+        if(ytEl) ytEl.value=yt; if(gmEl) gmEl.value=gm; if(ugEl) ugEl.checked=ug;
+        const settingsEl=document.getElementById('settings'); const btn=document.getElementById('settingsBtn'); const save=document.getElementById('saveKeys');
+        if(btn && settingsEl){ btn.onclick=()=>settingsEl.classList.toggle('hidden'); }
+        if(save){ save.onclick=()=>{ const y=ytEl.value.trim(); const g=gmEl.value.trim(); const u=ugEl.checked; localStorage.setItem('ytKey',y); localStorage.setItem('gmKey',g); localStorage.setItem('useGemini',String(u)); state.ytKey=y; state.gmKey=g; state.useGemini=u; settingsEl.classList.add('hidden'); }; }
+      })();
+
+      collectionsBtn.onclick=()=>openPanel('collections');
+      moodboardBtn.onclick=()=>openPanel('moodboards');
+      // Ensure panel starts hidden
+      if(panel && !panel.classList.contains('hidden')) panel.classList.add('hidden');
+      // Close via button
+      if(panelClose){ panelClose.addEventListener('click',(e)=>{ e.preventDefault(); e.stopPropagation(); closePanel(); }); }
+      // Close by clicking backdrop
+      if(panel){ panel.addEventListener('click',(e)=>{ if(e.target===panel) closePanel(); }); }
+      // Close with Escape key
+      document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && !panel.classList.contains('hidden')) closePanel(); });
+      renderFilters();
+    </script>
+  </body>
+  </html>
+
+
